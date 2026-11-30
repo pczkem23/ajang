@@ -5,6 +5,7 @@
 // 필요한 시크릿: LINER_API_KEY  (supabase secrets set LINER_API_KEY=...)
 // 선택 시크릿:   LINER_MODEL    (기본 liner-gpt-router)
 // API 키는 서버에만 두고 앱 번들에는 절대 넣지 않는다.
+// 배포 시 JWT 검증은 끄고(--no-verify-jwt) 함수 안에서 로그인 사용자를 확인한다.
 
 const LINER_URL = 'https://platform.liner.com/api/v1/chat/completions';
 const MAX_IMAGES = 3;
@@ -85,6 +86,12 @@ const str = (v: unknown, max = 2000) => (typeof v === 'string' ? v.trim().slice(
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   if (req.method !== 'POST') return json({ error: 'POST만 지원해요.' }, 405);
+
+  // 로그인한 아장 사용자만 호출 가능 (AI 비용 보호). 대시보드의 'Verify JWT'는 끄고 여기서 확인한다.
+  const authRes = await fetch(`${Deno.env.get('SUPABASE_URL')}/auth/v1/user`, {
+    headers: { Authorization: req.headers.get('Authorization') ?? '', apikey: req.headers.get('apikey') ?? '' },
+  });
+  if (!authRes.ok) return json({ error: '로그인 후 이용해 주세요.' }, 401);
 
   const apiKey = Deno.env.get('LINER_API_KEY');
   if (!apiKey) return json({ error: '서버에 LINER_API_KEY가 설정되지 않았어요.' }, 500);

@@ -91,14 +91,14 @@ supabase/migrations/ 이후 변경분 (002: 우리 집 육아용품)
 배포 (최초 1회):
 
 ```bash
-supabase functions deploy ai-listing --project-ref vwvqzpofmuekzowgfbun
+supabase functions deploy ai-listing --no-verify-jwt --project-ref vwvqzpofmuekzowgfbun
 supabase secrets set LINER_API_KEY=발급받은_키 --project-ref vwvqzpofmuekzowgfbun
 # 선택: 모델 바꾸기 (liner-claude-router, liner-gemini-router 등)
 supabase secrets set LINER_MODEL=liner-gpt-router --project-ref vwvqzpofmuekzowgfbun
 ```
 
 CLI 없이 하려면 Supabase 대시보드 → Edge Functions → Deploy a new function → Via Editor에서 이름을 `ai-listing`으로 하고
-`supabase/functions/ai-listing/index.ts` 내용을 붙여넣은 뒤, Edge Functions → Secrets에 `LINER_API_KEY`를 추가하세요.
+`supabase/functions/ai-listing/index.ts` 내용을 붙여넣고, 함수 Settings에서 "Verify JWT with legacy secret"을 끈 뒤(로그인 확인은 함수 코드가 함), Edge Functions → Secrets에 `LINER_API_KEY`를 추가하세요.
 
 ## 안전 원칙
 
