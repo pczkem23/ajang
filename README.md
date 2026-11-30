@@ -77,7 +77,28 @@ supabase/migrations/ 이후 변경분 (002: 우리 집 육아용품)
 - [ ] EAS 빌드, 스토어 심사
 - [ ] 초기 판매자 100명 · 상품 300개 확보
 
-**출시 이후로 미룬 것** — 안전결제(외부 PG 연동), AI 사진 자동 등록, 대여·교환, 육아용품 졸업 알림, 우리 집 육아용품 자산관리, 리콜 정보 자동 조회, 커뮤니티.
+**출시 이후로 미룬 것** — 안전결제(외부 PG 연동), 대여·교환, 육아용품 졸업 알림, 우리 집 육아용품 자산관리, 리콜 정보 자동 조회, 커뮤니티.
+
+## AI 사진 자동 작성 (Liner Router API)
+
+판매하기 화면에서 사진을 넣고 **✨ 사진으로 AI 자동 작성**을 누르면 상품명·브랜드·카테고리·사용 월령·상태 등급·설명 초안이 채워집니다.
+사용 기간·판매가는 사진으로 알 수 없어 판매자가 직접 입력합니다.
+
+- 앱 → Supabase Edge Function `ai-listing` → Liner Router API(`liner-gpt-router`, Chat Completions 이미지 입력)
+- 사진은 앱에서 긴 변 1024px JPEG로 줄여 최대 3장만 보냅니다.
+- **Liner API 키는 앱에 넣지 않습니다.** Supabase 시크릿 `LINER_API_KEY`에만 저장합니다.
+
+배포 (최초 1회):
+
+```bash
+supabase functions deploy ai-listing --project-ref vwvqzpofmuekzowgfbun
+supabase secrets set LINER_API_KEY=발급받은_키 --project-ref vwvqzpofmuekzowgfbun
+# 선택: 모델 바꾸기 (liner-claude-router, liner-gemini-router 등)
+supabase secrets set LINER_MODEL=liner-gpt-router --project-ref vwvqzpofmuekzowgfbun
+```
+
+CLI 없이 하려면 Supabase 대시보드 → Edge Functions → Deploy a new function → Via Editor에서 이름을 `ai-listing`으로 하고
+`supabase/functions/ai-listing/index.ts` 내용을 붙여넣은 뒤, Edge Functions → Secrets에 `LINER_API_KEY`를 추가하세요.
 
 ## 안전 원칙
 

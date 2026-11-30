@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { brand } from '@/constants/Colors';
+import { draftListingFromPhotos } from '@/src/api/ai';
 import { createListing } from '@/src/api/listings';
 import { fetchOwnedItem } from '@/src/api/ownedItems';
 import { monthsBetween } from '@/src/lib/upload';
@@ -33,6 +34,9 @@ export default function SellScreen() {
   const [price, setPrice] = useState('');
   const [newPrice, setNewPrice] = useState('');
   const [description, setDescription] = useState('');
+  const [brandName, setBrandName] = useState('');
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiNote, setAiNote] = useState<string | null>(null);
 
   // 우리 집 육아용품에서 넘어오면 구매 기록으로 판매글 자동 채우기
   useEffect(() => {
@@ -71,10 +75,38 @@ export default function SellScreen() {
   const reset = () => {
     setPhotos([]); setTitle(''); setCategory(null); setAges([]); setCondition(null);
     setUsedMonths(''); setPrice(''); setNewPrice(''); setDescription(''); setFromItem(null);
+    setBrandName(''); setAiNote(null);
     router.setParams({ itemId: undefined });
   };
 
-  // AI 자동 작성 전 단계: 입력값 기반 설명 템플릿
+  // 사진으로 AI 자동 작성 (Liner Router API, 서버 함수 경유)
+  const runAi = async () => {
+    if (!photos.length || aiBusy) return;
+    setAiBusy(true);
+    setError(null);
+    try {
+      const d = await draftListingFromPhotos(photos, title.trim() || undefined);
+      if (d.title) setTitle(d.title);
+      if (d.brand) setBrandName(d.brand);
+      if (d.categoryId) setCategory(d.categoryId);
+      if (d.ageBands.length) setAges(d.ageBands);
+      if (d.condition) setCondition(d.condition);
+      if (d.description) setDescription(fromItem && description ? `${d.description}\n${description}` : d.description);
+      setAiNote(
+        [
+          'AI가 사진을 보고 채웠어요. 등록 전에 꼭 확인하고 고쳐 주세요.',
+          d.conditionReason && `상태 판단: ${d.conditionReason}`,
+          d.safetyNote && `⚠️ ${d.safetyNote}`,
+        ].filter(Boolean).join('\n'),
+      );
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setAiBusy(false);
+    }
+  };
+
+  // 입력값 기반 설명 템플릿
   const fillTemplate = () => {
     const cond = CONDITIONS.find((c) => c.grade === condition);
     setDescription(
@@ -89,7 +121,7 @@ export default function SellScreen() {
     try {
       const id = await createListing(session.user.id, {
         title: title.trim(),
-        brand: fromItem?.brand,
+        brand: fromItem?.brand ?? (brandName.trim() || undefined),
         ownedItemId: fromItem?.id,
         hasReceipt: !!fromItem?.receiptPath,
         categoryId: category!,
@@ -134,6 +166,16 @@ export default function SellScreen() {
             </Pressable>
           ))}
         </ScrollView>
+      )}
+      {photos.length > 0 && (
+        <Pressable onPress={runAi} disabled={aiBusy} style={[styles.aiButton, aiBusy && { opacity: 0.5 }]}>
+          <Text style={styles.aiButtonText}>{aiBusy ? '✨ AI가 사진을 보는 중…' : '✨ 사진으로 AI 자동 작성'}</Text>
+        </Pressable>
+      )}
+      {aiNote && (
+        <View style={styles.aiNote}>
+          <Text style={styles.aiNoteText}>{aiNote}</Text>
+        </View>
       )}
 
       <Field label="상품명">
@@ -228,6 +270,10 @@ const styles = StyleSheet.create({
   fromItemText: { fontSize: 13, color: '#1F6E4A', lineHeight: 19 },
   safety: { backgroundColor: '#FFF4E5', borderRadius: 10, padding: 12 },
   safetyText: { fontSize: 13, color: '#8A5300' },
+  aiButton: { backgroundColor: brand.primaryDark, borderRadius: 10, paddingVertical: 12, alignItems: 'center' },
+  aiButtonText: { color: brand.white, fontSize: 15, fontWeight: '700' },
+  aiNote: { backgroundColor: '#EEF2FF', borderRadius: 10, padding: 12 },
+  aiNoteText: { fontSize: 13, color: '#3730A3', lineHeight: 19 },
   link: { color: brand.primaryDark, fontSize: 13, fontWeight: '600' },
   button: { backgroundColor: brand.primary, borderRadius: 12, paddingVertical: 15, alignItems: 'center', marginTop: 6 },
   buttonText: { color: brand.white, fontSize: 16, fontWeight: '700' },
