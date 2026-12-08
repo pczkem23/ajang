@@ -1,6 +1,8 @@
 import { Link, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+
+import { Text } from '@/src/components/Text';
 
 import { brand } from '@/constants/Colors';
 import { fetchOwnedItem, receiptUrl } from '@/src/api/ownedItems';

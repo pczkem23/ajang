@@ -1,5 +1,7 @@
 import { Link } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+
+import { Text } from '@/src/components/Text';
 
 import { brand } from '@/constants/Colors';
 import { Loading } from '@/src/components/ui';

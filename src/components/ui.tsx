@@ -1,12 +1,16 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, TextInput, TextInputProps, View } from 'react-native';
+
+import { Text } from '@/src/components/Text';
 
 import { brand } from '@/constants/Colors';
+import { PressableScale } from '@/src/components/PressableScale';
+import { fonts, radius } from '@/src/theme/tokens';
 
 export function Button({ title, onPress, disabled, loading }: { title: string; onPress: () => void; disabled?: boolean; loading?: boolean }) {
   return (
-    <Pressable onPress={onPress} disabled={disabled || loading} style={[s.button, (disabled || loading) && { opacity: 0.4 }]}>
+    <PressableScale haptic onPress={onPress} disabled={disabled || loading} style={[s.button, (disabled || loading) && { opacity: 0.4 }]}>
       {loading ? <ActivityIndicator color={brand.white} /> : <Text style={s.buttonText}>{title}</Text>}
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -41,9 +45,9 @@ export function ErrorView({ error, onRetry }: { error: Error; onRetry?: () => vo
 }
 
 export const s = StyleSheet.create({
-  button: { backgroundColor: brand.primary, borderRadius: 12, paddingVertical: 15, alignItems: 'center' },
+  button: { backgroundColor: brand.primary, borderRadius: radius.pill, paddingVertical: 15, alignItems: 'center' },
   buttonText: { color: brand.white, fontSize: 16, fontWeight: '700' },
-  input: { borderWidth: 1, borderColor: brand.line, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, color: brand.ink },
+  input: { fontFamily: fonts.regular, borderWidth: 1, borderColor: brand.line, borderRadius: radius.field, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, color: brand.ink },
   label: { fontSize: 13, fontWeight: '600', color: brand.ink },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: brand.white },
 });

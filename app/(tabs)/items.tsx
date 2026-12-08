@@ -1,6 +1,8 @@
 import { Link, useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
-import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Image, Pressable, StyleSheet, View } from 'react-native';
+
+import { Text } from '@/src/components/Text';
 
 import { brand } from '@/constants/Colors';
 import { fetchOwnedItems } from '@/src/api/ownedItems';

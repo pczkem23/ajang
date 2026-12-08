@@ -1,12 +1,14 @@
-// 아장 브랜드 컬러: 따뜻한 코랄 + 크림
+import { colors } from '@/src/theme/tokens';
+
+// 아장 브랜드 컬러: 따뜻한 코랄 + 크림. 새 코드는 src/theme/tokens.ts 의 colors 를 써 주세요.
 export const brand = {
-  primary: '#FF7A6B',
-  primaryDark: '#E85D4E',
-  cream: '#FFF8F2',
-  ink: '#2B2B2B',
-  sub: '#8A8A8A',
-  line: '#EFE7E1',
-  white: '#FFFFFF',
+  primary: colors.coral,
+  primaryDark: colors.coralDeep,
+  cream: colors.cream,
+  ink: colors.ink,
+  sub: colors.sub,
+  line: colors.line,
+  white: colors.white,
 };
 
 const tintColorLight = brand.primary;
