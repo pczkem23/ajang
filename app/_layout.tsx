@@ -1,3 +1,6 @@
+import '../global.css';
+
+import { Jua_400Regular } from '@expo-google-fonts/jua';
 import { useFonts } from 'expo-font';
 import { DefaultTheme, Stack, ThemeProvider, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -5,6 +8,7 @@ import { useEffect, useState } from 'react';
 import 'react-native-reanimated';
 
 import { BrandLoading } from '@/src/components/BrandLoading';
+import { colors, fonts } from '@/src/theme/tokens';
 import { AuthProvider, isOnboarded, useAuth } from '@/src/lib/auth';
 
 
@@ -23,6 +27,11 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   const [loaded, error] = useFonts({
     SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
+    // 이름은 src/theme/tokens.ts 의 fonts, global.css 의 --font-* 와 같아야 해요.
+    'Pretendard-Regular': require('../assets/fonts/Pretendard-Regular.otf'),
+    'Pretendard-SemiBold': require('../assets/fonts/Pretendard-SemiBold.otf'),
+    'Pretendard-Bold': require('../assets/fonts/Pretendard-Bold.otf'),
+    Jua_400Regular,
   });
 
   // Expo Router uses Error Boundaries to catch errors in the navigation tree.
@@ -75,7 +84,13 @@ function RootLayoutNav() {
 
   return (
     <ThemeProvider value={DefaultTheme}>
-      <Stack>
+      <Stack
+        screenOptions={{
+          headerTitleStyle: { fontFamily: fonts.bold, color: colors.ink },
+          headerBackTitleStyle: { fontFamily: fonts.regular },
+          headerTintColor: colors.ink,
+          contentStyle: { backgroundColor: colors.white },
+        }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="login" options={{ headerShown: false }} />
         <Stack.Screen name="onboarding" options={{ headerShown: false }} />

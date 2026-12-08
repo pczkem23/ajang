@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { FlatList, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+
+import { Text } from '@/src/components/Text';
 
 import { brand } from '@/constants/Colors';
 import { Chip } from '@/src/components/Chip';

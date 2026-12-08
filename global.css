@@ -1,0 +1,30 @@
+/* 아장 디자인 토큰 (Uniwind = React Native용 Tailwind 4)
+ * 색·글꼴·둥글기를 여기 한 곳에서 관리해요. JS에서 쓸 값은 src/theme/tokens.ts 와 맞춰 주세요. */
+@import 'tailwindcss';
+@import 'uniwind';
+
+@theme {
+  /* 색: 코랄(행동) · 크림(바탕) · 버터(아이 관련 강조) · 민트(신뢰/안심) */
+  --color-coral: #FF7A6B;
+  --color-coral-deep: #E85D4E;
+  --color-coral-soft: #FFE3DF;
+  --color-cream: #FFF8F2;
+  --color-butter: #FFE7A3;
+  --color-butter-soft: #FFF3D1;
+  --color-mint: #2E9E6B;
+  --color-mint-soft: #E2F4EA;
+  --color-ink: #2B2B2B;
+  --color-sub: #8A8A8A;
+  --color-line: #EFE7E1;
+
+  /* 글꼴: 본문은 Pretendard, 브랜드·아이 이야기는 둥근 손글씨 느낌의 Jua */
+  --font-pt: 'Pretendard-Regular';
+  --font-pt-semi: 'Pretendard-SemiBold';
+  --font-pt-bold: 'Pretendard-Bold';
+  --font-display: 'Jua_400Regular';
+
+  /* 둥글기: 작은 배지 → 입력칸 → 카드 → 알약 버튼 순서로 커져요 */
+  --radius-badge: 6px;
+  --radius-field: 12px;
+  --radius-card: 20px;
+}

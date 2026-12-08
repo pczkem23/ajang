@@ -1,6 +1,8 @@
 import { Stack, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
+
+import { Text } from '@/src/components/Text';
 
 import { brand } from '@/constants/Colors';
 import { createOwnedItem } from '@/src/api/ownedItems';

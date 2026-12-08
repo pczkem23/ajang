@@ -1,7 +1,9 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+
+import { Text } from '@/src/components/Text';
 
 import { brand } from '@/constants/Colors';
 import { draftListingFromPhotos } from '@/src/api/ai';

@@ -1,6 +1,9 @@
 import * as Linking from 'expo-linking';
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
+
+import { Text } from '@/src/components/Text';
+import { fonts } from '@/src/theme/tokens';
 
 import { brand } from '@/constants/Colors';
 import { Button, Field, Input } from '@/src/components/ui';
@@ -121,7 +124,7 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 24, justifyContent: 'center', gap: 32, backgroundColor: brand.white },
   hero: { alignItems: 'center', gap: 10 },
-  logo: { fontSize: 44, fontWeight: '800', color: brand.primary },
+  logo: { fontSize: 52, fontFamily: fonts.display, color: brand.primary },
   slogan: { fontSize: 15, color: brand.sub, textAlign: 'center', lineHeight: 22 },
   message: { fontSize: 13, color: brand.primaryDark },
   link: { textAlign: 'center', color: brand.sub, fontSize: 13, marginTop: 6 },
