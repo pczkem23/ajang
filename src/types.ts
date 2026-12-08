@@ -41,6 +41,10 @@ export interface Listing {
   createdAt: string; // ISO
   safetySensitive?: boolean; // 카시트·유아침대·유모차 등
   hasReceipt?: boolean; // 구매 영수증 확인
+  modelName?: string; // 안전 제품: 모델명
+  manufacturedOn?: string; // 안전 제품: 제조연월 (YYYY-MM-01)
+  accidentHistory?: boolean; // 안전 제품: 사고·파손 이력 (undefined = 해당 없음)
+  bumpedAt: string; // 끌어올림 시각 (목록 정렬 기준)
 }
 
 export interface Child {

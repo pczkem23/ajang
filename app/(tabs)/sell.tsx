@@ -15,8 +15,7 @@ import { Chip } from '@/src/components/Chip';
 import { useAuth } from '@/src/lib/auth';
 import { AGE_BANDS, CATEGORIES, CONDITIONS } from '@/src/data/catalog';
 import type { AgeBandId, CategoryId, ConditionGrade } from '@/src/types';
-
-const SAFETY_CATEGORIES: CategoryId[] = ['outing', 'newborn', 'furniture'];
+import { looksSafetySensitive, parseYearMonth, SAFETY_CATEGORIES } from '@/src/lib/safety';
 
 const MAX_PHOTOS = 10;
 
@@ -39,6 +38,11 @@ export default function SellScreen() {
   const [brandName, setBrandName] = useState('');
   const [aiBusy, setAiBusy] = useState(false);
   const [aiNote, setAiNote] = useState<string | null>(null);
+  // 안전 제품 표준 정보 (카시트·유모차·아기침대 등)
+  const [safetyOverride, setSafetyOverride] = useState<boolean | null>(null);
+  const [modelName, setModelName] = useState('');
+  const [madeYm, setMadeYm] = useState('');
+  const [accident, setAccident] = useState<boolean | null>(null);
 
   // 우리 집 육아용품에서 넘어오면 구매 기록으로 판매글 자동 채우기
   useEffect(() => {
@@ -62,7 +66,11 @@ export default function SellScreen() {
   }, [itemId]);
 
   const toggleAge = (id: AgeBandId) => setAges((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
-  const canSubmit = !!(title && category && ages.length && condition && price && photos.length);
+  const safetyAsked = !!category && SAFETY_CATEGORIES.includes(category);
+  const isSafety = safetyAsked && (safetyOverride ?? looksSafetySensitive(title, category));
+  const madeOn = parseYearMonth(madeYm);
+  const safetyDone = !isSafety || !!(modelName.trim() && madeOn && accident !== null);
+  const canSubmit = !!(title && category && ages.length && condition && price && photos.length && safetyDone);
 
   const pickPhotos = async () => {
     const res = await ImagePicker.launchImageLibraryAsync({
@@ -78,6 +86,7 @@ export default function SellScreen() {
     setPhotos([]); setTitle(''); setCategory(null); setAges([]); setCondition(null);
     setUsedMonths(''); setPrice(''); setNewPrice(''); setDescription(''); setFromItem(null);
     setBrandName(''); setAiNote(null);
+    setSafetyOverride(null); setModelName(''); setMadeYm(''); setAccident(null);
     router.setParams({ itemId: undefined });
   };
 
@@ -134,7 +143,8 @@ export default function SellScreen() {
         newPrice: newPrice ? Number(newPrice) : undefined,
         description: description.trim(),
         region: profile?.region ?? '',
-        safetySensitive: SAFETY_CATEGORIES.includes(category!),
+        safetySensitive: isSafety,
+        safety: isSafety ? { modelName: modelName.trim(), manufacturedOn: madeOn!, accidentHistory: accident! } : undefined,
         photoUris: photos,
       });
       reset();
@@ -192,11 +202,45 @@ export default function SellScreen() {
         </View>
       </Field>
 
-      {category && SAFETY_CATEGORIES.includes(category) && (
+      {safetyAsked && (
         <View style={styles.safety}>
-          <Text style={styles.safetyText}>
-            ⚠️ 카시트·유모차·유아침대 등 안전 관련 제품은 제조일, 모델명, 리콜 여부를 설명에 꼭 적어주세요.
-          </Text>
+          <Text style={styles.safetyTitle}>카시트·유모차·아기침대·아기띠 같은 안전 제품인가요?</Text>
+          <View style={styles.wrap}>
+            <Chip label="네, 안전 제품이에요" selected={isSafety} onPress={() => setSafetyOverride(true)} />
+            <Chip label="아니에요" selected={!isSafety} onPress={() => setSafetyOverride(false)} />
+          </View>
+          {isSafety && (
+            <View style={{ gap: 10 }}>
+              <Text style={styles.safetyText}>
+                구매하는 부모님이 리콜·사용 기한을 확인할 수 있도록 제품 라벨에 적힌 정보를 그대로 적어 주세요. 모든 안전 제품 글에 같은 형식으로 보여요.
+              </Text>
+              <Field label="모델명 (라벨에 적힌 그대로)">
+                <TextInput style={styles.input} value={modelName} onChangeText={setModelName} placeholder="예: 다이치 브이가드 ISOFIX" />
+              </Field>
+              <Field label="제조연월">
+                <TextInput
+                  style={styles.input}
+                  value={madeYm}
+                  onChangeText={setMadeYm}
+                  keyboardType="numbers-and-punctuation"
+                  placeholder="예: 2023-04"
+                  maxLength={7}
+                />
+                {!!madeYm && !madeOn && <Text style={styles.errorHint}>2023-04 처럼 연도-월로 적어 주세요</Text>}
+              </Field>
+              <Field label="사고·파손 이력">
+                <View style={styles.wrap}>
+                  <Chip label="없어요" selected={accident === false} onPress={() => setAccident(false)} />
+                  <Chip label="있어요" selected={accident === true} onPress={() => setAccident(true)} />
+                </View>
+                {accident === true && (
+                  <Text style={styles.errorHint}>
+                    카시트는 사고를 겪으면 겉으로 멀쩡해도 교체를 권하는 제조사가 많아요. 설명에 어떤 일이 있었는지 꼭 적어 주세요.
+                  </Text>
+                )}
+              </Field>
+            </View>
+          )}
         </View>
       )}
 
@@ -241,6 +285,7 @@ export default function SellScreen() {
         />
       </Field>
 
+      {isSafety && !safetyDone && <Text style={styles.errorHint}>안전 제품 정보(모델명·제조연월·사고 이력)를 채워야 등록할 수 있어요</Text>}
       {error && <Text style={{ color: brand.primaryDark }}>{error}</Text>}
       <Pressable disabled={!canSubmit || busy} onPress={submit} style={[styles.button, (!canSubmit || busy) && { opacity: 0.4 }]}>
         <Text style={styles.buttonText}>{busy ? '등록 중…' : '등록하기'}</Text>
@@ -266,12 +311,14 @@ const styles = StyleSheet.create({
   thumb: { width: 72, height: 72, borderRadius: 8, backgroundColor: brand.line },
   remove: { position: 'absolute', top: 2, right: 6, color: brand.white, fontWeight: '700', textShadowColor: '#0008', textShadowRadius: 3 },
   label: { fontSize: 13, fontWeight: '600', color: brand.ink },
-  input: { borderWidth: 1, borderColor: brand.line, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, color: brand.ink },
+  input: { backgroundColor: brand.white, borderWidth: 1, borderColor: brand.line, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, color: brand.ink },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   fromItem: { backgroundColor: '#E8F6EF', borderRadius: 10, padding: 12 },
   fromItemText: { fontSize: 13, color: '#1F6E4A', lineHeight: 19 },
-  safety: { backgroundColor: '#FFF4E5', borderRadius: 10, padding: 12 },
-  safetyText: { fontSize: 13, color: '#8A5300' },
+  safety: { backgroundColor: '#FFF4E5', borderRadius: 10, padding: 12, gap: 10 },
+  safetyText: { fontSize: 13, color: '#8A5300', lineHeight: 19 },
+  safetyTitle: { fontSize: 14, fontWeight: '700', color: '#8A5300' },
+  errorHint: { fontSize: 12, color: brand.primaryDark, lineHeight: 17 },
   aiButton: { backgroundColor: brand.primaryDark, borderRadius: 10, paddingVertical: 12, alignItems: 'center' },
   aiButtonText: { color: brand.white, fontSize: 15, fontWeight: '700' },
   aiNote: { backgroundColor: '#EEF2FF', borderRadius: 10, padding: 12 },

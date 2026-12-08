@@ -1,6 +1,6 @@
 import { Link } from 'expo-router';
 import { Image } from 'expo-image';
-import { ReceiptText } from 'lucide-react-native';
+import { ReceiptText, ShieldAlert } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import { Text } from '@/src/components/Text';
@@ -10,6 +10,7 @@ import { PressableScale } from '@/src/components/PressableScale';
 import { colors, radius } from '@/src/theme/tokens';
 import { conditionOf } from '../data/catalog';
 import { savingRate, timeAgo, won } from '../lib/format';
+import { ageSinceManufacture } from '../lib/safety';
 import type { Listing } from '../types';
 
 const STATUS_LABEL = { selling: null, reserved: '예약중', sold: '거래완료' } as const;
@@ -18,6 +19,7 @@ export function ListingCard({ item }: { item: Listing }) {
   const cond = conditionOf(item.condition);
   const saving = savingRate(item.price, item.newPrice);
   const status = STATUS_LABEL[item.status];
+  const bumped = new Date(item.bumpedAt).getTime() - new Date(item.createdAt).getTime() > 60_000;
 
   return (
     <Link href={{ pathname: '/listing/[id]', params: { id: item.id } }} asChild>
@@ -28,7 +30,7 @@ export function ListingCard({ item }: { item: Listing }) {
             {item.title}
           </Text>
           <Text style={styles.meta}>
-            {item.region} · {timeAgo(item.createdAt)}
+            {item.region} · {bumped ? `끌올 ${timeAgo(item.bumpedAt)}` : timeAgo(item.createdAt)}
           </Text>
           <View style={styles.row}>
             <View style={[styles.badge, { backgroundColor: cond.color }]}>
@@ -39,6 +41,12 @@ export function ListingCard({ item }: { item: Listing }) {
               <View style={styles.receiptRow}>
                 <ReceiptText size={12} color={colors.mint} strokeWidth={2.2} />
                 <Text style={styles.receipt}>영수증 확인</Text>
+              </View>
+            )}
+            {item.safetySensitive && item.manufacturedOn && (
+              <View style={styles.receiptRow}>
+                <ShieldAlert size={12} color={colors.coralDeep} strokeWidth={2.2} />
+                <Text style={styles.made}>제조 {ageSinceManufacture(item.manufacturedOn).label}</Text>
               </View>
             )}
           </View>
@@ -68,6 +76,7 @@ const styles = StyleSheet.create({
   receiptRow: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   badgeText: { color: brand.white, fontSize: 11, fontWeight: '700' },
   receipt: { fontSize: 11, color: colors.mint, fontWeight: '600' },
+  made: { fontSize: 11, color: colors.coralDeep, fontWeight: '600' },
   price: { fontSize: 16, fontWeight: '700', color: brand.ink },
   saving: { fontSize: 12, color: brand.primaryDark, fontWeight: '600' },
 });
