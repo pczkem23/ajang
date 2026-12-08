@@ -1,7 +1,7 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { Search } from 'lucide-react-native';
-import { FlatList, RefreshControl, TextInput, View } from 'react-native';
+import { FlatList, Linking, Pressable, RefreshControl, TextInput, View } from 'react-native';
 
 import { Text } from '@/src/components/Text';
 
@@ -11,6 +11,7 @@ import { ErrorView } from '@/src/components/ui';
 import { ageBandLabel } from '@/src/data/catalog';
 import { monthsLabel, monthsOld, recommendedBands } from '@/src/lib/age';
 import { useAuth } from '@/src/lib/auth';
+import { newPriceUrl } from '@/src/lib/newPrice';
 import { useAsync } from '@/src/lib/useAsync';
 import { colors } from '@/src/theme/tokens';
 
@@ -27,11 +28,11 @@ export default function HomeScreen() {
 
   const sorted = useMemo(() => {
     if (!data || submitted) return data ?? [];
-    // 우리 아이 월령에 맞는 상품을 먼저, 그다음 최신순
+    // 우리 아이 월령에 맞는 상품을 먼저, 그다음 최신순(끌어올림 포함)
     return [...data].sort((a, b) => {
       const am = a.ageBands.some((x) => bands.includes(x)) ? 1 : 0;
       const bm = b.ageBands.some((x) => bands.includes(x)) ? 1 : 0;
-      return bm - am || b.createdAt.localeCompare(a.createdAt);
+      return bm - am || b.bumpedAt.localeCompare(a.bumpedAt);
     });
   }, [data, submitted, bands]);
 
@@ -71,9 +72,16 @@ export default function HomeScreen() {
         }
         ListEmptyComponent={
           loading ? undefined : (
-            <Text className="mt-10 text-center leading-[22px] text-sub">
-              {submitted ? '검색 결과가 없어요. 다른 이름으로 찾아보세요.' : '아직 등록된 물건이 없어요.\n첫 판매글을 올려보세요.'}
-            </Text>
+            <View className="mt-10 items-center gap-3">
+              <Text className="text-center leading-[22px] text-sub">
+                {submitted ? '아직 이 물건의 중고 매물이 없어요.\n다른 이름으로 찾거나 새 제품 가격을 비교해 보세요.' : '아직 등록된 물건이 없어요.\n첫 판매글을 올려보세요.'}
+              </Text>
+              {!!submitted && (
+                <Pressable onPress={() => Linking.openURL(newPriceUrl(submitted))} className="rounded-full border border-line px-4 py-2">
+                  <Text className="font-pt-semi text-[14px] text-coral-deep">새 제품 가격 보기</Text>
+                </Pressable>
+              )}
+            </View>
           )
         }
       />

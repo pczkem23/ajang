@@ -41,7 +41,7 @@ src/
   lib/age.ts         월령 계산·추천 로직
   components/        공용 UI
 supabase/schema.sql  DB 스키마 + RLS 보안 정책
-supabase/migrations/ 이후 변경분 (002: 우리 집 육아용품)
+supabase/migrations/ 이후 변경분 (002: 우리 집 육아용품, 003: 안전 정보·끌어올림)
 ```
 
 ## 현재 상태 (v0.1 스캐폴드)
@@ -64,6 +64,7 @@ supabase/migrations/ 이후 변경분 (002: 우리 집 육아용품)
 - [ ] 찜하기, 판매글 수정·상태 변경
 - [x] 우리 집 육아용품: 구매처·영수증 기록 → 버튼 하나로 판매글 자동 작성, 구매 영수증 확인 배지
 - [ ] 영수증 사진 AI 자동 인식(OCR), 월령별 졸업 알림
+- [x] 차별화 1단계: 안전 제품 표준 정보(모델명·제조연월·사고 이력 필수, 제조 후 경과 표시, 리콜 조회 연결), 무료 끌어올림(24시간 1회), 새 제품 가격 링크
 
 **2단계 — 거래 기능**
 - [ ] 1:1 채팅 (Realtime) + 푸시 알림
@@ -100,7 +101,12 @@ supabase secrets set LINER_MODEL=liner-gpt-router --project-ref vwvqzpofmuekzowg
 CLI 없이 하려면 Supabase 대시보드 → Edge Functions → Deploy a new function → Via Editor에서 이름을 `ai-listing`으로 하고
 `supabase/functions/ai-listing/index.ts` 내용을 붙여넣고, 함수 Settings에서 "Verify JWT with legacy secret"을 끈 뒤(로그인 확인은 함수 코드가 함), Edge Functions → Secrets에 `LINER_API_KEY`를 추가하세요.
 
+## 수익화 준비 (전략 문서 1단계)
+
+- **무료 끌어올림**: 판매자는 내 판매중 글을 24시간에 한 번 목록 맨 위로 올릴 수 있어요(`bump_listing` 함수가 서버에서 확인). 출시 후 유료 부스트(상단 고정·월령 피드 우선 노출)로 확장할 자리입니다.
+- **새 제품 가격 링크**: 상품 상세와 검색 결과가 없을 때 "새 제품 가격 보기"를 보여 줘요. 지금은 네이버 쇼핑 검색으로 가고, 제휴(파트너스) 가입 후 `.env`의 `EXPO_PUBLIC_NEW_PRICE_URL`에 제휴 주소(`{q}` 자리에 검색어)를 넣으면 앱 수정 없이 바뀝니다.
+
 ## 안전 원칙
 
 카시트·유모차·유아침대 같은 안전 관련 제품은 상태 등급만으로 안전성을 보증하지 않습니다.
-제조일·모델명·리콜 여부 입력을 유도하고, 상세 화면에 확인 안내를 항상 표시합니다.
+카시트·유모차·아기침대·아기띠 등은 판매할 때 모델명·제조연월·사고 이력을 필수로 받고, 상세 화면에 제조 후 경과 기간과 리콜 조회 버튼을 같은 형식으로 보여 줍니다. "검증됨"이 아니라 판매자가 적은 사실만 표시합니다.
